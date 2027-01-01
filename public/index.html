@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="bn"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>হিসাবের খাতা</title>
+<meta name="claude:search" content="A Bengali daily expense diary styled as a vintage leather-bound notebook with a fountain pen that writes each entry. Write daily spending and read a month-end review. Also a hishab khata or expense tracker.">
+<link href="https://fonts.googleapis.com/css2?family=Galada&family=Caveat:wght@600&family=Noto+Serif+Bengali&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#F1E4C6;--edge:#D8C195;--ink:#1f3760;--text:#34312C;--red:#8d3338;--wood:#4a2f1e;--leather:#4b1f1c;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--paper:#d9c8a4;--edge:#b39c72;--wood:#22150d;--leather:#321412}}
+:root[data-theme=dark]{--paper:#d9c8a4;--edge:#b39c72;--wood:#22150d;--leather:#321412}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--text);font-family:'Noto Serif Bengali',serif;background:repeating-linear-gradient(92deg,#0000 0 7px,#0002 7px 9px,#0000 9px 23px,#fff1 23px 24px),radial-gradient(circle at 50% 0,#8a5c3b,var(--wood) 75%) var(--wood)}
+main{max-width:1060px;margin:auto;padding:14px 10px 40px}
+header{text-align:center;color:#f0dcae}
+h1{font:clamp(2rem,8vw,3rem) Galada,cursive;margin:0;text-shadow:0 2px 3px #000}
+.bar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:8px 0 14px}
+button,input,select{font:inherit;font-size:16px;min-height:44px;min-width:44px;color:var(--text);background:var(--paper);border:1px solid var(--red);border-radius:3px;padding:4px 10px}
+button{cursor:pointer}button:disabled{opacity:.5}
+.book{background:var(--leather);padding:12px;border-radius:10px;box-shadow:0 25px 50px #000a,inset 0 0 0 2px #c29b5755;display:grid;gap:0;position:relative}
+.page{position:relative;min-width:0;min-height:640px;padding:18px 14px 70px 38px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.8' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.12'/%3E%3C/svg%3E"),radial-gradient(ellipse at center,var(--paper) 55%,var(--edge));box-shadow:0 2px 0 var(--edge),0 4px 0 var(--paper),0 6px 0 var(--edge);transform-origin:left;animation:turn .6s ease-out}
+.page::before{content:"";position:absolute;inset:0 auto 0 24px;border-left:4px double var(--red);opacity:.7}
+h2{font:1.8rem Galada,cursive;color:var(--red);text-align:center;margin:0 0 8px;border-bottom:3px double var(--red)}
+h2::after{content:" ❦";font-size:1rem}
+.row{display:flex;align-items:center;gap:6px;min-height:44px;border-bottom:1px solid #1f376055;font:1.4rem Caveat,'Noto Serif Bengali',cursive;color:var(--ink);position:relative}
+.row>span:first-child{flex:1;min-width:0;overflow-wrap:anywhere}
+.row button{border:0;background:none;font-size:1rem;padding:0}
+.total{border-bottom:4px double var(--ink);font-weight:bold}
+form{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:18px}
+form input,form select{width:100%;min-width:0;background:#fff3;border-width:0 0 2px}
+form .wide{grid-column:1/-1}
+.write{background:var(--red);color:#f8ead0;font-family:Galada,cursive;font-size:1.2rem}
+.ribbon{position:absolute;top:-4px;right:30px;width:24px;height:110px;background:var(--red);clip-path:polygon(0 0,100% 0,100% 100%,50% 85%,0 100%);box-shadow:0 0 6px #0006;z-index:3;pointer-events:none}
+.pen{position:absolute;width:150px;height:150px;pointer-events:none;z-index:5;filter:drop-shadow(8px 10px 4px #0006)}
+.rest{right:6px;bottom:-40px;transform:rotate(40deg)}
+@keyframes turn{from{transform:perspective(1400px) rotateY(-35deg);filter:brightness(.7)}}
+@media(min-width:900px){.book{grid-template-columns:1fr 1fr}.page:first-of-type{box-shadow:inset -25px 0 30px -18px #0007}.page+.page{box-shadow:inset 25px 0 30px -18px #0007}.mob{display:none!important}}
+@media(max-width:899px){.off{display:none}}
+@media(prefers-reduced-motion:reduce){.page{animation:none}}
+</style></head><body><div id="root"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script>
+const h=React.createElement,{useState,useEffect,useRef}=React;
+const CATS='বাজার,খাবার,যাতায়াত,বাসা ভাড়া,বিল,কেনাকাটা,চিকিৎসা,সংসার,শিক্ষা,বিনোদন,অন্যান্য'.split(',');
+const taka=p=>'৳ '+(p/100).toLocaleString('en-IN',{maximumFractionDigits:2});
+const sum=a=>a.reduce((t,x)=>t+x.paisa,0);
+const shiftMonth=(ym,n)=>{const[y,m]=ym.split('-').map(Number);return new Date(Date.UTC(y,m-1+n,1)).toISOString().slice(0,7)};
+const still=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+/* Database: every call goes to server.js, which saves to PostgreSQL. */
+async function openStore(){
+  const subs={};
+  const call=async(url,method='GET',body)=>{
+    const r=await fetch(url,{method,headers:{'Content-Type':'application/json'},body:body&&JSON.stringify(body)});
+    if(!r.ok)throw new Error(r.status);
+    return r.status===204?null:r.json();
+  };
+  const refresh=async ym=>subs[ym]&&subs[ym].ok(await call('/api/expenses?month='+ym));
+  return{note:'',
+    watch:(ym,ok,bad)=>{subs[ym]={ok};refresh(ym).catch(bad);return()=>delete subs[ym]},
+    put:async(ym,id,v)=>{await call('/api/expenses/'+id,'PUT',v);await refresh(ym)},
+    del:async(ym,id)=>{await call('/api/expenses/'+id,'DELETE');await refresh(ym)}};
+}
+
+/* Fountain pen: the nib tip is at the bottom-left corner (8,142). */
+const Pen=React.forwardRef((p,ref)=>h('svg',{ref,className:'pen '+(p.cls||''),style:p.style,viewBox:'0 0 150 150','aria-hidden':true},
+  h('g',{transform:'translate(8 142) rotate(45)'},
+    h('path',{d:'M0 0L-7-24Q0-30 7-24Z',fill:'#d4ad55'}),h('path',{d:'M0-2V-18',stroke:'#4a3510'}),
+    h('path',{d:'M-7-24H7L9-52H-9Z',fill:'#1b1b1f'}),h('rect',{x:-11,y:-60,width:22,height:8,fill:'#d4ad55'}),
+    h('rect',{x:-11,y:-166,width:22,height:106,rx:10,fill:'#5c1a20'}),h('rect',{x:-6,y:-160,width:4,height:94,fill:'#fff4'}),
+    h('rect',{x:-11,y:-140,width:22,height:5,fill:'#d4ad55'}),h('path',{d:'M9-160h4v55l-4 6z',fill:'#d4ad55'}))));
+
+function Row({x,fresh,done,edit,remove}){
+  const row=useRef(),a=useRef(),b=useRef(),pen=useRef(),[ask,setAsk]=useState(false);
+  const mine=fresh&&fresh.id===x.id,writing=mine&&fresh.ready&&!still();
+  useEffect(()=>{
+    if(mine&&fresh.ready&&still())done();
+    if(!writing)return;
+    row.current.scrollIntoView({block:'center'});
+    let raf,start;
+    const parts=[a.current,b.current],clip=(e,q)=>e.style.clipPath=`inset(-10px ${100-q*100}% -10px 0)`;
+    const tick=t=>{
+      start??=t;const k=(t-start)/1700;
+      const i=k<1?0:1,q=Math.min(1,Math.max(0,i?(k-1.25)/.6:k)),e=parts[i];
+      parts.forEach((el,j)=>clip(el,j<i?1:j>i?0:q));
+      const r=row.current.getBoundingClientRect(),s=e.getBoundingClientRect();
+      const lift=k>1&&k<1.25?22*Math.sin((k-1)*4*Math.PI):0;
+      const from=k>1&&k<1.25?(k-1)*4:null,end=a.current.getBoundingClientRect().right;
+      const left=from===null?s.left+s.width*q:end+(b.current.getBoundingClientRect().left-end)*from;
+      pen.current.style.transform=`translate(${left-r.left-8}px,${s.top-r.top+s.height*.7-142+Math.sin(t/45)*4-lift}px)`;
+      if(k<1.85)raf=requestAnimationFrame(tick);else{parts.forEach(el=>el.style.clipPath='');done()}
+    };
+    parts.forEach(el=>clip(el,0));raf=requestAnimationFrame(tick);
+    return()=>{cancelAnimationFrame(raf);parts.forEach(el=>el.style.clipPath='')};
+  },[writing,mine&&fresh.ready]);
+  const hide=mine&&!still()?{visibility:fresh.ready?'visible':'hidden'}:null;
+  return h('div',{className:'row',ref:row},
+    h('span',{style:hide},h('span',{ref:a,style:{display:'inline-block'}},x.what+' ('+x.cat+')')),
+    h('span',{ref:b,style:hide},taka(x.paisa)),
+    h('button',{onClick:()=>edit(x),'aria-label':'সম্পাদনা'},'✎'),
+    h('button',{onClick:()=>ask?remove(x):setAsk(true),'aria-label':'মুছুন'},ask?'মুছব?':'×'),
+    writing&&h(Pen,{ref:pen,style:{left:0,top:0}}));
+}
+
+function App(){
+  const[store,setStore]=useState(null);
+  const[date,setDate]=useState(()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Dhaka'}).format(new Date()));
+  const ym=date.slice(0,7);
+  const[data,setData]=useState({}),[fresh,setFresh]=useState(null),[edit,setEdit]=useState(null);
+  const[tab,setTab]=useState('day'),[msg,setMsg]=useState(''),[busy,setBusy]=useState(false);
+  useEffect(()=>{openStore().then(setStore)},[]);
+  useEffect(()=>{
+    if(!store)return;
+    const stops=[ym,shiftMonth(ym,-1)].map(m=>store.watch(m,a=>setData(d=>({...d,[m]:a})),()=>setMsg('খাতা খোলা গেল না। পাতাটি আবার লোড করুন।')));
+    return()=>stops.forEach(s=>s());
+  },[store,ym]);
+  const cur=data[ym],old=data[shiftMonth(ym,-1)]||[],all=cur||[];
+  const today=all.filter(x=>x.date===date).sort((p,q)=>p.at-q.at);
+  const go=d=>{setDate(d);setEdit(null);setFresh(null)};
+  const step=n=>{const d=new Date(date);d.setUTCDate(d.getUTCDate()+n);go(d.toISOString().slice(0,10))};
+  const fail=()=>setMsg('সংরক্ষণ হয়নি। আবার চেষ্টা করুন।');
+  async function submit(e){
+    e.preventDefault();
+    const form=e.target,f=new FormData(form),what=f.get('what').trim(),paisa=Math.round(f.get('amt')*100);
+    if(!what||paisa<1)return;
+    const id=edit?edit.id:Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+    setBusy(true);setMsg('');if(!edit)setFresh({id,ready:false});
+    try{
+      await store.put(ym,id,{date,what,paisa,cat:f.get('cat'),at:edit?edit.at:Date.now()});
+      if(!edit)setFresh({id,ready:true});setEdit(null);form.reset();
+    }catch(err){setFresh(null);fail()}
+    setBusy(false);
+  }
+  const total=sum(all),days={},cats={};
+  all.forEach(x=>{days[x.date]=(days[x.date]||0)+x.paisa;cats[x.cat]=(cats[x.cat]||0)+x.paisa});
+  const list=Object.entries(days).sort(),diff=total-sum(old);
+  const line=(l,v,c)=>h('div',{className:'row '+(c||''),key:l},h('span',null,l),h('span',null,v));
+  return h('main',null,
+    h('header',null,h('h1',null,'হিসাবের খাতা'),
+      h('div',{className:'bar'},h('button',{onClick:()=>step(-1),'aria-label':'আগের দিন'},'‹'),
+        h('input',{type:'date',value:date,'aria-label':'তারিখ',onChange:e=>e.target.value&&go(e.target.value)}),
+        h('button',{onClick:()=>step(1),'aria-label':'পরের দিন'},'›'),
+        h('button',{className:'mob',onClick:()=>setTab(tab==='day'?'month':'day')},tab==='day'?'মাসের হিসাব':'দিনের পাতা')),
+      h('p',{role:'status'},msg||(!cur?'খাতা খুলছে…':store.note))),
+    h('div',{className:'book'},h('div',{className:'ribbon'}),
+      h('section',{className:'page '+(tab==='month'?'':'off'),key:ym},
+        h('h2',null,'মাস শেষের হিসাব'),line('মাস',ym),line('মোট খরচ',taka(total),'total'),
+        line('হিসাব লেখা হয়েছে',list.length+' দিন'),line('লেখা দিনে গড়',taka(list.length?Math.round(total/list.length):0)),
+        line('গত মাসের চেয়ে',old.length?taka(Math.abs(diff))+(diff>0?' বেশি':diff<0?' কম':''):'তথ্য নেই'),
+        h('h2',null,'কোথায় গেল'),Object.entries(cats).sort((p,q)=>q[1]-p[1]).map(([c,v])=>line(c,taka(v))),
+        h('h2',null,'দিন অনুযায়ী'),list.map(([d,v])=>line(d,taka(v)))),
+      h('section',{className:'page '+(tab==='day'?'':'off'),key:date},
+        h('h2',null,'দৈনিক খরচ'),
+        today.map(x=>h(Row,{key:x.id,x,fresh,done:()=>setFresh(null),edit:setEdit,remove:x=>store.del(ym,x.id).catch(fail)})),
+        cur&&!today.length&&h('div',{className:'row'},'আজকের পাতা এখনো ফাঁকা…'),
+        line('দিনের মোট',taka(sum(today)),'total'),
+        h('form',{onSubmit:submit,key:edit?edit.id:'new'},
+          h('input',{className:'wide',name:'what',placeholder:'কী কিনলেন?',maxLength:100,required:true,defaultValue:edit?edit.what:''}),
+          h('input',{name:'amt',type:'number',inputMode:'decimal',min:'0.01',max:'9999999',step:'0.01',placeholder:'৳ কত?',required:true,defaultValue:edit?edit.paisa/100:''}),
+          h('select',{name:'cat','aria-label':'ধরন',defaultValue:edit?edit.cat:CATS[0]},CATS.map(c=>h('option',{key:c},c))),
+          h('button',{className:'write wide',disabled:!cur||busy},edit?'ঠিক করে লিখুন':'✒ খাতায় লিখুন'),
+          edit&&h('button',{type:'button',className:'wide',onClick:()=>setEdit(null)},'বাতিল')),
+        !fresh&&h(Pen,{cls:'rest'}))));
+}
+ReactDOM.createRoot(document.getElementById('root')).render(h(App));
+</script></body></html>

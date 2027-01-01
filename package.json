@@ -1,0 +1,3 @@
+{"name":"khata-database","private":true,"type":"module",
+"scripts":{"setup":"prisma migrate dev --name init","start":"node --env-file=.env server.js"},
+"dependencies":{"@prisma/client":"^6","express":"^5"},"devDependencies":{"prisma":"^6"}}
